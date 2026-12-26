@@ -1,0 +1,37 @@
+-- Fase 5. Importar una vez después de 005_social_grid.sql. Fechas UTC.
+SET NAMES utf8mb4;
+ALTER TABLE businesses ADD brand_palette VARCHAR(300) NOT NULL DEFAULT '', ADD brand_style TEXT NULL;
+CREATE TABLE media_assets (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ business_id BIGINT UNSIGNED NOT NULL,
+ origin ENUM('blog','social','email','news') NOT NULL,
+ source_id BIGINT UNSIGNED NOT NULL,
+ source_approval_id BIGINT UNSIGNED NOT NULL,
+ source_snapshot_json JSON NOT NULL,
+ approval_id BIGINT UNSIGNED NULL UNIQUE,
+ execution_approval_id BIGINT UNSIGNED NULL UNIQUE,
+ provider ENUM('freepik_stock','freepik_ai','openai_image','video') NOT NULL,
+ engine VARCHAR(190) NOT NULL,
+ format ENUM('4:5','1:1','9:16','16:9') NOT NULL,
+ prompt TEXT NOT NULL,
+ query TEXT NOT NULL,
+ brand_json JSON NOT NULL,
+ file_path VARCHAR(500) NULL,
+ preview_url TEXT NULL,
+ video_script_json JSON NULL,
+ provider_task_id VARCHAR(190) NULL,
+ provider_meta_json JSON NULL,
+ request_key CHAR(64) NOT NULL,
+ status ENUM('queued','preparing','script_ready','video_queued','submitting','provider_pending','collecting','ready','approved','failed') NOT NULL DEFAULT 'queued',
+ is_favorite TINYINT(1) NOT NULL DEFAULT 0,
+ version INT UNSIGNED NOT NULL DEFAULT 1,
+ error_message VARCHAR(500) NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY (business_id,request_key),
+ INDEX (business_id,origin,source_id,format),
+ FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+ FOREIGN KEY (source_approval_id) REFERENCES approvals_queue(id),
+ FOREIGN KEY (approval_id) REFERENCES approvals_queue(id),
+ FOREIGN KEY (execution_approval_id) REFERENCES approvals_queue(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -79,6 +79,7 @@ final class AppController {
             $item = Database::query('SELECT * FROM approvals_queue WHERE id = ? AND business_id = ? FOR UPDATE', [(int) ($_POST['id'] ?? 0), $business['id']])->fetch();
             if (!$item) { throw new \InvalidArgumentException('Aprobación no disponible.'); }
             // El nuevo agente tiene revisión editable y envío propios en su ruta.
+            if ($item['agent_key'] === 'design') { $db->rollBack(); redirect('diseno?approval=' . (int) $item['id']); }
             if ($item['agent_key'] === 'social') { $db->rollBack(); redirect('parrilla?approval=' . (int) $item['id']); }
             if ($item['agent_key'] === 'seo') { $db->rollBack(); redirect('seo?approval=' . (int) $item['id']); }
             Database::query('UPDATE approvals_queue SET status = ?, review_notes = ?, reviewed_by = ?, reviewed_at = UTC_TIMESTAMP() WHERE id = ? AND business_id = ?', [$status, $this->text('review_notes', 5000), Auth::requireUser()['id'], $item['id'], $business['id']]);
@@ -162,16 +163,16 @@ final class AppController {
                 $this->flash('Conocimiento recibido. Los PDF y las URL se procesan por cron; consulta su resultado en Inicio.'); redirect('onboarding?step=3');
             } elseif (($step === 4 || $step === 5) && $this->text('action', 20) !== 'continue') {
                 $type = $this->text('integration_type', 30);
-                $allowed = $step === 4 ? ['openai','anthropic'] : ['wordpress','smtp','freepik','whatsapp','crm'];
+                $allowed = $step === 4 ? ['openai','anthropic'] : ['wordpress','smtp','freepik','video','whatsapp','crm'];
                 if (!in_array($type, $allowed, true)) { throw new \InvalidArgumentException('Conexión inválida para este paso.'); }
                 $fields = match ($type) {
                     'openai','anthropic' => ['api_key','default_model'],
                     'wordpress' => ['url','username','password'], 'smtp' => ['host','port','username','password'],
-                    'freepik' => ['api_key'], default => ['url','api_key'],
+                    'freepik' => ['api_key'], 'video' => ['url','status_url','test_url','api_key','model','auth_header','auth_scheme','id_path','status_path','url_path','request_template'], default => ['url','api_key'],
                 };
                 $data = []; foreach ($fields as $field) {
-                    $data[$field] = $this->text($field, $field === 'default_model' ? 190 : 2000);
-                    if (preg_match('/[\r\n]/', $data[$field])) { throw new \InvalidArgumentException('Los datos de conexión deben ocupar una sola línea.'); }
+                    $data[$field] = $this->text($field, $field === 'request_template' ? 16000 : ($field === 'default_model' ? 190 : 2000));
+                    if ($field !== 'request_template' && preg_match('/[\r\n]/', $data[$field])) { throw new \InvalidArgumentException('Los datos de conexión deben ocupar una sola línea.'); }
                 }
                 $service = new IntegrationService(); $service->save($id, $type, $data);
                 if ($step === 4 && $data['default_model'] !== '') {

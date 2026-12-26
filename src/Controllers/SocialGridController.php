@@ -22,7 +22,7 @@ final class SocialGridController {
                 Database::query('SELECT id FROM businesses WHERE id=? FOR UPDATE',[$id]);
                 if($action==='approve') {
                     $active=Database::query("SELECT is_active FROM agents_config WHERE business_id=? AND agent_key='design'",[$id])->fetchColumn();
-                    if(!$active||!AgentRegistry::get('design',$id)->checkRequirements()['ready']) { throw new \RuntimeException('Activa y configura Diseño (modelo, IA y Freepik) para encolar la entrega. Diseño sigue Próximamente en esta fase.'); }
+                    if(!$active||!AgentRegistry::get('design',$id)->checkRequirements()['ready']) { throw new \RuntimeException('Activa y configura Diseño (modelo, conexión IA y extensiones PHP) para encolar la entrega. Configura Freepik o el proveedor elegido en Integraciones.'); }
                 }
                 foreach($ids as $pid) {
                     $p=Database::query('SELECT * FROM social_posts WHERE id=? AND business_id=? FOR UPDATE',[$pid,$id])->fetch();
@@ -46,7 +46,7 @@ final class SocialGridController {
                 }
                 $db->commit();
             } catch(\Throwable $e) { if($db->inTransaction()) { $db->rollBack(); } throw $e; }
-            $_SESSION['flash']=match($action) {'approve'=>'Piezas aprobadas y entrega a Diseño encolada. El Agente 6 aún está Próximamente.','regenerate'=>'Regeneración individual encolada. Guarda primero tus cambios antes de regenerar.',default=>'Pieza guardada; pendiente de aprobación.'};
+            $_SESSION['flash']=match($action) {'approve'=>'Piezas aprobadas y entrega al Diseñador Multimedia encolada. Revisa las propuestas en /diseno.','regenerate'=>'Regeneración individual encolada. Guarda primero tus cambios antes de regenerar.',default=>'Pieza guardada; pendiente de aprobación.'};
             redirect('parrilla?calendar='.(int)$p['calendar_id']);
         }
         $calendars=Database::query('SELECT * FROM social_calendars WHERE business_id=? ORDER BY id DESC LIMIT 100',[$id])->fetchAll();

@@ -9,7 +9,7 @@
 <div class="flex justify-between items-center"><a href="<?= e(url()) ?>" class="text-white text-2xl font-bold">Innova<span class="text-teal-400">OS</span></a><button class="lg:hidden" @click="menu=!menu" aria-label="Abrir menú">☰</button></div>
 <p class="text-xs uppercase tracking-widest text-slate-500 mt-2 mb-8">Centro de operaciones</p>
 <nav class="space-y-2" :class="menu ? 'block' : 'hidden lg:block'">
-<?php foreach (['' => 'Inicio', 'onboarding' => 'Guía de inicio', 'agents' => 'Mis 12 agentes', 'approvals' => 'Aprobaciones', 'orquestador' => 'Orquestador', 'noticias' => 'Radar de Noticias', 'seo' => 'Redactor SEO', 'parrilla' => 'Parrilla FB/IG'] as $route => $label): ?>
+<?php foreach (['' => 'Inicio', 'onboarding' => 'Guía de inicio', 'agents' => 'Mis 12 agentes', 'approvals' => 'Aprobaciones', 'orquestador' => 'Orquestador', 'noticias' => 'Radar de Noticias', 'seo' => 'Redactor SEO', 'parrilla' => 'Parrilla FB/IG', 'diseno' => 'Diseñador Multimedia'] as $route => $label): ?>
 <a class="block rounded-xl px-4 py-3 <?= ($page === $route || ($route === '' && $page === 'dashboard')) ? 'bg-teal-800 text-white' : 'hover:bg-slate-800' ?>" href="<?= e(url($route)) ?>"><?= e($label) ?></a>
 <?php endforeach ?>
 <div class="mt-8 p-4 border border-slate-800 rounded-xl text-xs leading-relaxed">Tú tienes el control.<br>Las acciones externas requieren tu aprobación.</div></nav></aside>
@@ -24,6 +24,7 @@
 <?php if ($page === 'onboarding'): require __DIR__ . '/onboarding.php'; ?>
 <?php elseif ($page === 'orquestador'): require __DIR__ . '/orchestrator.php'; ?>
 <?php elseif ($page === 'noticias'): require __DIR__ . '/news.php'; ?>
+<?php elseif ($page === 'diseno'): require __DIR__ . '/media_designer.php'; ?>
 <?php elseif ($page === 'parrilla'): require __DIR__ . '/social_grid.php'; ?>
 <?php elseif ($page === 'seo'): require __DIR__ . '/seo.php'; ?>
 <?php else: ?>

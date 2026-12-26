@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace App\Services;
 use App\Core\Database;
 final class IntegrationService {
-    public const TYPES = ['openai', 'anthropic', 'wordpress', 'smtp', 'freepik', 'whatsapp', 'crm'];
+    public const TYPES = ['openai', 'anthropic', 'wordpress', 'smtp', 'freepik', 'video', 'whatsapp', 'crm'];
     public function get(int $businessId, string $type): array {
         $row = Database::query('SELECT credentials_encrypted FROM business_integrations WHERE business_id = ? AND integration_type = ?', [$businessId, $type])->fetch();
         return $row ? json_decode((new CryptoService())->decrypt($row['credentials_encrypted']), true, 32, JSON_THROW_ON_ERROR) : [];
@@ -12,6 +12,7 @@ final class IntegrationService {
         if (!in_array($type, self::TYPES, true)) { throw new \InvalidArgumentException('Conexión desconocida.'); }
         $old = $this->get($businessId, $type);
         foreach ($data as $key => $value) { if ($value !== '') { $old[$key] = $value; } }
+        if ($type === 'video') { GenericVideoAdapter::validateSettings($old); }
         $encrypted = (new CryptoService())->encrypt(json_encode($old, JSON_THROW_ON_ERROR));
         Database::query("INSERT INTO business_integrations (business_id, integration_type, credentials_encrypted) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE credentials_encrypted = VALUES(credentials_encrypted), test_status = 'untested', tested_at = NULL", [$businessId, $type, $encrypted]);
     }
@@ -22,6 +23,8 @@ final class IntegrationService {
                 (new LLMClient())->testConnection($type, $data['api_key'] ?? '');
             } elseif ($type === 'smtp') {
                 $this->testSmtp($data);
+            } elseif ($type === 'video') {
+                (new GenericVideoAdapter($businessId))->test();
             } else {
                 $url = rtrim($data['url'] ?? '', '/'); $headers = ['Accept: application/json'];
                 if ($type === 'wordpress') {
@@ -29,8 +32,8 @@ final class IntegrationService {
                     $url .= '/wp-json/wp/v2/users/me?context=edit';
                     $headers[] = 'Authorization: Basic ' . base64_encode($data['username'] . ':' . $data['password']);
                 } elseif ($type === 'freepik') {
-                    $url = 'https://api.freepik.com/v1/resources?limit=1';
-                    $headers[] = 'x-freepik-api-key: ' . ($data['api_key'] ?? '');
+                    $url = 'https://api.magnific.com/v1/resources?limit=1';
+                    $headers[] = 'x-magnific-api-key: ' . ($data['api_key'] ?? '');
                 } else {
                     if (empty($data['api_key'])) { throw new \RuntimeException('Falta el token del CRM.'); }
                     $headers[] = 'Authorization: Bearer ' . $data['api_key'];
