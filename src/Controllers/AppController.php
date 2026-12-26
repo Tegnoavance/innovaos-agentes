@@ -78,6 +78,8 @@ final class AppController {
             Database::query('SELECT id FROM businesses WHERE id = ? FOR UPDATE', [$business['id']]);
             $item = Database::query('SELECT * FROM approvals_queue WHERE id = ? AND business_id = ? FOR UPDATE', [(int) ($_POST['id'] ?? 0), $business['id']])->fetch();
             if (!$item) { throw new \InvalidArgumentException('Aprobación no disponible.'); }
+            // El nuevo agente tiene revisión editable y envío propios en su ruta.
+            if ($item['agent_key'] === 'seo') { $db->rollBack(); redirect('seo?approval=' . (int) $item['id']); }
             Database::query('UPDATE approvals_queue SET status = ?, review_notes = ?, reviewed_by = ?, reviewed_at = UTC_TIMESTAMP() WHERE id = ? AND business_id = ?', [$status, $this->text('review_notes', 5000), Auth::requireUser()['id'], $item['id'], $business['id']]);
             if ($status === 'approved' && $item['status'] !== 'approved') {
                 $payload = json_decode($item['payload'], true, 64, JSON_THROW_ON_ERROR);

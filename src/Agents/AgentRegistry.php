@@ -16,6 +16,7 @@ final class AgentRegistry {
     public static function get(string $key, int $businessId): AgentInterface {
         if (!isset(self::CATALOG[$key])) { throw new \InvalidArgumentException('Agente desconocido.'); }
         if ($key === 'news_radar') { return new NewsRadarAgent($businessId); }
+        if ($key === 'seo') { return new SeoWriterAgent($businessId); }
         return new ComingSoonAgent($businessId, $key, ...self::CATALOG[$key]);
     }
     public static function seed(int $businessId): void {
