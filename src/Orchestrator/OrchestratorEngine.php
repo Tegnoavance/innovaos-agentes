@@ -11,6 +11,7 @@ final class OrchestratorEngine {
         'blog_approved' => 'Se aprueba un blog',
         'monthly_plan_approved' => 'Se aprueba el plan mensual',
         'crm_weekly_insights' => 'Llegan conclusiones semanales del CRM',
+        'analytics_weekly_report' => 'Llega el reporte ejecutivo de métricas',
         'manual_campaign_trigger' => 'Se dispara una campaña manual',
     ];
     public static function validEvent(string $event): bool {

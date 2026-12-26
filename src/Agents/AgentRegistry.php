@@ -8,7 +8,7 @@ final class AgentRegistry {
         'wordpress' => ['WordPress', ['wordpress']], 'social' => ['Redes sociales', []],
         'design' => ['Diseño', ['freepik']], 'email' => ['Email marketing', ['smtp']],
         'whatsapp' => ['WhatsApp', ['whatsapp']], 'sales' => ['Inteligencia Comercial / CRM Dual (Agente 10)', []],
-        'support' => ['Atención al cliente', []], 'analytics' => ['Analítica', []],
+        'support' => ['Atención al cliente', []], 'analytics' => ['Analista de Métricas (Agente 11)', []],
         'research' => ['Investigación', []], 'strategy' => ['Estrategia', []],
         'orchestrator' => ['Orquestador', []],
         'news_radar' => ['Radar de Noticias (Agente 12)', []],
@@ -17,6 +17,7 @@ final class AgentRegistry {
     ];
     public static function get(string $key, int $businessId): AgentInterface {
         if (!isset(self::CATALOG[$key])) { throw new \InvalidArgumentException('Agente desconocido.'); }
+        if ($key === 'analytics') { return new AnalyticsAgent($businessId); }
         if ($key === 'sales') { return new CrmCommercialAgent($businessId); }
         if ($key === 'meta_ads') { return new MetaAdsAgent($businessId); }
         if ($key === 'google_ads') { return new GoogleAdsAgent($businessId); }

@@ -44,12 +44,14 @@ try {
         'copywriting' => ['GET','POST'],
         'ads' => ['GET','POST'],
         'crm' => ['GET','POST'],
+        'analitica' => ['GET','POST'],
         'crm/integraciones' => ['GET','POST'],
     ];
     if (!isset($routes[$path])) { http_response_code(404); exit('Página no encontrada.'); }
     if (!in_array($method, $routes[$path], true)) { header('Allow: ' . implode(', ', $routes[$path])); http_response_code(405); exit('Método no permitido.'); }
     if ($path !== 'login') { Auth::requireUser(); }
     match ($path) {
+        'analitica' => (new \App\Controllers\AnalyticsController())->index(),
         'crm' => (new \App\Controllers\CrmController())->index(),
         'crm/integraciones' => (new \App\Controllers\CrmController())->integrations(),
         'ads' => (new \App\Controllers\AdsController())->index(),
