@@ -38,11 +38,13 @@ try {
         'diseno' => ['GET','POST'],
         'email' => ['GET','POST'],
         'estrategia' => ['GET','POST'],
+        'copywriting' => ['GET','POST'],
     ];
     if (!isset($routes[$path])) { http_response_code(404); exit('Página no encontrada.'); }
     if (!in_array($method, $routes[$path], true)) { header('Allow: ' . implode(', ', $routes[$path])); http_response_code(405); exit('Método no permitido.'); }
     if ($path !== 'login') { Auth::requireUser(); }
     match ($path) {
+        'copywriting' => (new \App\Controllers\CopywritingController())->index(),
         'estrategia' => (new \App\Controllers\StrategyController())->index(),
         'email' => (new \App\Controllers\EmailController())->index(),
         'diseno' => (new \App\Controllers\MediaDesignerController())->index(),

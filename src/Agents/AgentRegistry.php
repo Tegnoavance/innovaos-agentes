@@ -18,6 +18,7 @@ final class AgentRegistry {
         if ($key === 'news_radar') { return new NewsRadarAgent($businessId); }
         if ($key === 'research') { return new MarketResearchAgent($businessId); }
         if ($key === 'strategy') { return new CommercialStrategistAgent($businessId); }
+        if ($key === 'content') { return new ConversionCopyAgent($businessId); }
         if ($key === 'email') { return new EmailMarketingAgent($businessId); }
         if ($key === 'design') { return new MediaDesignerAgent($businessId); }
         if ($key === 'social') { return new SocialGridAgent($businessId); }
