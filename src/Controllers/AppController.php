@@ -79,6 +79,7 @@ final class AppController {
             $item = Database::query('SELECT * FROM approvals_queue WHERE id = ? AND business_id = ? FOR UPDATE', [(int) ($_POST['id'] ?? 0), $business['id']])->fetch();
             if (!$item) { throw new \InvalidArgumentException('Aprobación no disponible.'); }
             // El nuevo agente tiene revisión editable y envío propios en su ruta.
+            if ($item['agent_key'] === 'email') { $db->rollBack(); redirect('email?approval=' . (int) $item['id']); }
             if ($item['agent_key'] === 'design') { $db->rollBack(); redirect('diseno?approval=' . (int) $item['id']); }
             if ($item['agent_key'] === 'social') { $db->rollBack(); redirect('parrilla?approval=' . (int) $item['id']); }
             if ($item['agent_key'] === 'seo') { $db->rollBack(); redirect('seo?approval=' . (int) $item['id']); }
@@ -167,7 +168,7 @@ final class AppController {
                 if (!in_array($type, $allowed, true)) { throw new \InvalidArgumentException('Conexión inválida para este paso.'); }
                 $fields = match ($type) {
                     'openai','anthropic' => ['api_key','default_model'],
-                    'wordpress' => ['url','username','password'], 'smtp' => ['host','port','username','password'],
+                    'wordpress' => ['url','username','password'], 'smtp' => ['host','port','username','password','sender','email_provider','email_api_key','logo_url','cta_url'],
                     'freepik' => ['api_key'], 'video' => ['url','status_url','test_url','api_key','model','auth_header','auth_scheme','id_path','status_path','url_path','request_template'], default => ['url','api_key'],
                 };
                 $data = []; foreach ($fields as $field) {

@@ -13,6 +13,11 @@ final class IntegrationService {
         $old = $this->get($businessId, $type);
         foreach ($data as $key => $value) { if ($value !== '') { $old[$key] = $value; } }
         if ($type === 'video') { GenericVideoAdapter::validateSettings($old); }
+        if ($type === 'smtp') {
+            if (!in_array($old['email_provider'] ?? 'smtp',['smtp','brevo','mailchimp'],true)) { throw new \InvalidArgumentException('Proveedor Email inválido.'); }
+            if (!empty($old['sender'])) { EmailCampaign::address($old['sender']); }
+            foreach (['logo_url','cta_url'] as $field) { if (!empty($old[$field]) && (!NewsHtml::safeUrl($old[$field]) || !str_starts_with($old[$field],'https://'))) { throw new \InvalidArgumentException('Logo y CTA deben usar HTTPS.'); } }
+        }
         $encrypted = (new CryptoService())->encrypt(json_encode($old, JSON_THROW_ON_ERROR));
         Database::query("INSERT INTO business_integrations (business_id, integration_type, credentials_encrypted) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE credentials_encrypted = VALUES(credentials_encrypted), test_status = 'untested', tested_at = NULL", [$businessId, $type, $encrypted]);
     }
@@ -22,7 +27,8 @@ final class IntegrationService {
             if (in_array($type, ['openai', 'anthropic'], true)) {
                 (new LLMClient())->testConnection($type, $data['api_key'] ?? '');
             } elseif ($type === 'smtp') {
-                $this->testSmtp($data);
+                if (($data['email_provider'] ?? 'smtp') === 'smtp') { $this->testSmtp($data); }
+                else { (new MailService())->testCampaignConnection($data); }
             } elseif ($type === 'video') {
                 (new GenericVideoAdapter($businessId))->test();
             } else {
