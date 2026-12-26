@@ -1,42 +1,53 @@
-# InnovaOS — Fase 0
+# InnovaOS v1.0.0
 
-Base MVC en PHP 8.2+, sin Composer, Node ni compilación. Interfaz en español con Tailwind y Alpine por CDN. Los 12 agentes y el Orquestador solo exponen configuración y estado «Próximamente»; no generan ni publican contenido en esta fase.
+Plataforma multiagente para negocios, preparada para cPanel: PHP 8.2+ nativo, MySQL 8 / MariaDB, MVC ligero, PDO y frontend en español con Tailwind/Alpine por CDN. Chart.js se carga únicamente en Analítica. No requiere Node, npm, Composer ni compilación para producción.
 
-## Instalación en cPanel
+## Instalar en cPanel
 
-1. Requisitos: PHP 8.2+ con PDO MySQL, cURL, OpenSSL, DOM, zlib, iconv y fileinfo; MySQL 8 o MariaDB con InnoDB y JSON. Apache con mod_rewrite y AllowOverride habilitado. ZipArchive se utilizará en fases futuras; no se genera ningún ZIP aquí.
-2. Crear una base vacía e importar **una sola vez** `database/migrations/001_core.sql` mediante phpMyAdmin. No importar encima de una instalación existente. El DDL MySQL no es transaccional: si una importación falla, revisar antes de repetirla.
-3. Copiar `config/env.example.php` a `config/env.php`. Completar acceso a base de datos, APP_URL y APP_KEY. Generar APP_KEY con `php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"`. Conservar esta clave de forma segura: cambiarla impide descifrar las conexiones existentes.
-4. Establecer el DocumentRoot del dominio/subdominio a **public/**. El código, config y storage deben quedar fuera del directorio público. No copiar todo el proyecto a public_html sin cambiar el DocumentRoot. APP_URL debe ser la URL HTTPS final, sin `/public` si el DocumentRoot está configurado correctamente.
-5. Dar escritura al usuario PHP en `storage/`, `storage/logs/` y `storage/media/`, sin permisos 777. Configurar `upload_max_filesize=2M`, `post_max_size=3M` o superiores. Mantener `display_errors=Off` en producción.
-6. Desde Terminal de cPanel ejecutar `php cron/worker.php --set-admin-password`. Solicita correo y contraseña de 12–72 bytes por entrada estándar; la entrada es visible en esa consola y no queda en los argumentos del comando. El seed crea el usuario 1 con contraseña inutilizable, por lo que no existe contraseña pública inicial. Este comando requiere acceso local autorizado y también permite restablecer ese administrador.
-7. Configurar cron cada minuto con el binario PHP 8.2+ de tu hosting:
+Sigue **[INSTALL_CPANEL.md](INSTALL_CPANEL.md)**. Sube y extrae `dist/innovaos-cpanel-v1.0.0.zip`, apunta el DocumentRoot del dominio a `public/`, abre `/install.php` y configura el cron mostrado al terminar. El instalador requiere una base vacía, genera APP_KEY, importa `001`–`012`, crea el SuperAdmin y se deshabilita al finalizar. No lo uses para actualizar instalaciones existentes.
 
-   ```cron
-   * * * * * /usr/local/bin/php /home/USUARIO/innovaos/cron/worker.php >> /home/USUARIO/innovaos/storage/logs/cron.log 2>&1
-   ```
+```cron
+* * * * * /usr/local/bin/php /home/USUARIO/innovaos/cron/worker.php >/dev/null 2>&1
+```
 
-8. Iniciar sesión y completar la Guía de inicio. El negocio inicial es **Innovasistems**. Los negocios nuevos pertenecen al usuario que los crea. La Fase 0 permite aislamiento por propietario; membresías/equipos no forman parte de esta fase.
+El PHP del hosting y el del cron deben ser 8.2+ y disponer de las extensiones indicadas en la guía. Todos los agentes empiezan apagados. Las credenciales, modelos y tarifas pertenecen al usuario y deben configurarse antes de generar contenido.
 
-Para desarrollo local usar HTTPS o, solo en local, `SESSION_SECURE=false` y `php -S localhost:8080 -t public public/index.php` con APP_URL `http://localhost:8080`. Mantener SESSION_SECURE=true en producción.
+## 12 especialistas y Orquestador
 
-## Conexiones, cola y presupuesto
+| N.º | Agente | Clave | Pantalla |
+| --- | --- | --- | --- |
+| 1 | Estratega Comercial | strategy | /estrategia |
+| 2 | Investigador de Mercado | research | /estrategia |
+| 3 | Redactor SEO Rank Math | seo | /seo |
+| 4 | Parrilla Mensual FB/IG | social | /parrilla |
+| 5 | Copywriter de Conversión | content | /copywriting |
+| 6 | Diseñador Multimedia | design | /diseno |
+| 7 | Meta Ads | meta_ads | /ads |
+| 8 | Google Ads | google_ads | /ads |
+| 9 | Email Marketing | email | /email |
+| 10 | Inteligencia Comercial / CRM Dual | sales | /crm |
+| 11 | Analista de Métricas | analytics | /analitica |
+| 12 | Radar de Noticias | news_radar | /noticias |
+| — | Orquestador | orchestrator | /orquestador |
 
-- Credenciales completas cifradas con AES-256-CBC, IV aleatorio y HMAC-SHA-256 verificado antes de descifrar. Los formularios nunca devuelven secretos al navegador. Un campo de conexión vacío conserva su valor anterior; guardar invalida la prueba anterior.
-- Probar conexión guarda y encola una prueba real. Recargar Guía de inicio o Inicio después de ejecutar el cron para ver el resultado. OpenAI y Claude consultan modelos; WordPress consulta usuario autenticado; Freepik consulta recursos; CRM usa el endpoint GET autenticado que proporcione el usuario; SMTP negocia TLS y autentica sin enviar correo. Una prueba exitosa no garantiza cuotas ni permiso para usar cualquier modelo.
-- HTTP saliente exige HTTPS público, limita tamaño y tiempo y no sigue redirecciones. Para una URL redirigida, introducir su URL final. SMTP admite 465 TLS o 587 STARTTLS con AUTH LOGIN.
-- TXT debe ser UTF-8, hasta 2 MB. El extractor PDF nativo admite texto sencillo Tj/TJ y FlateDecode. No interpreta mapas de fuentes, OCR, cifrado ni todos los formatos PDF: informa incompatibilidad y pide exportar a TXT. Los PDF temporales se borran después del intento; archivos huérfanos tras interrupciones deben eliminarse manualmente de storage/media.
-- El worker procesa hasta cinco trabajos por ejecución, uno por uno, con flock y GET_LOCK. Un trabajo interrumpido pasa a fallido en la siguiente ejecución, sin reintentar automáticamente acciones inciertas. La cola solo se alimenta con acciones de onboarding en esta fase. No hay programación de reglas ni lógica interna de agentes.
-- Toda generación futura debe llamar `LLMClient::generate()` desde un trabajo. Acepta proveedor y model_id libre desde agents_config; JSON estricto opcional mediante un esquema compatible con el modelo (OpenAI response_format/json_schema, Claude herramienta estricta). Un modelo incompatible devuelve un error; no hay degradación silenciosa.
-- Completar LLM_PRICES por `proveedor:model_id` con tarifas USD por millón de tokens vigentes según contrato. Sin tarifas, la generación se bloquea. Antes de llamar se reserva un costo conservador dentro de una transacción con bloqueo del agente; se registra el uso informado. Los timeouts o respuestas inciertas conservan la reserva y aparecen como estimación. Revisar esas reservas contra la factura antes de corregirlas administrativamente. Ningún costo estimado equivale a facturación definitiva.
-- Ningún agente implementa acciones externas en Fase 0. Cambiar una aprobación a approved solo registra la decisión humana. Las futuras integraciones que publiquen/envíen deberán comprobar ese estado, el business_id y la correspondencia del contenido aprobado inmediatamente antes de ejecutar.
+Las claves históricas wordpress/whatsapp/support permanecen compatibles con lecturas antiguas; no son especialistas adicionales ni aparecen como agentes implementados. Las instalaciones nuevas registran únicamente los 13 componentes de la tabla.
 
-## Catálogo provisional
+## Operación y seguridad
 
-No se proporcionó una lista nominal anterior. Se registraron estos doce roles con claves estables: Contenido (`content`), SEO (`seo`), WordPress (`wordpress`), Redes sociales (`social`), Diseño (`design`), Email marketing (`email`), WhatsApp (`whatsapp`), Ventas (`sales`), Atención al cliente (`support`), Analítica (`analytics`), Investigación (`research`) y Estrategia (`strategy`), además del Orquestador (`orchestrator`). Todos se precargan apagados, provider openai, model_id vacío, prompt inicial y límite mensual USD 10. No se elige un modelo que pueda generar costos sin configuración.
+- Toda llamada IA utiliza LLMClient y toda tarea pesada pasa por agent_jobs / cron. Configura LLM_PRICES y MEDIA_PRICES según el contrato del proveedor: no se inventan tarifas ni se llama sin presupuesto/configuración.
+- Las credenciales de integraciones se cifran con AES-256-CBC más HMAC mediante APP_KEY. Guarda una copia privada de config/env.php; cambiar APP_KEY impide descifrar conexiones guardadas.
+- Publicaciones y envíos externos exigen aprobación humana vigente y snapshot verificado. CRM produce seguimientos para entrega manual; Ads genera propuestas y auditorías, no publica campañas. El Orquestador registra encolado/omisiones, no garantiza ejecución de sus destinos.
+- Aislamiento por business_id, autorización por propietario, CSRF, contraseñas con password_hash, consultas preparadas y escape HTML. DocumentRoot debe ser public/; los datos privados quedan fuera de la raíz web.
+- Los webhooks CRM requieren HTTPS, secreto por negocio/fuente e identificador de evento; los CSV tienen límites y validación. Consulta cada pantalla para formatos.
+- Email no incorpora tracking local de aperturas/clics; esos datos se cargan manualmente/CSV en Analítica. Las métricas CRM usan cohortes locales y estado actual; ROAS es una estimación sobre totales, sin atribución publicitaria demostrada.
+- Las APIs de proveedores necesitan credenciales y pruebas en tu hosting. Los contratos, límites y verificaciones de cada fase están en [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
-## Continuidad y validación
+## Empaquetar y sincronizar
 
-Versionar código, migraciones y PROJECT_STATUS.md. Mantener fuera de Git config/env.php, archivos .env, medios, logs, respaldos y dumps. Para cambiar de PC, copiar secretos por un canal seguro e importar la misma migración en una base vacía; no subir bases de datos. Codex no ejecuta git push.
+```sh
+php scripts/build_cpanel_zip.php
+```
 
-La validación de esta entrega cubre sintaxis PHP de los archivos creados. Para una comprobación funcional en hosting: importar SQL, habilitar administrador, iniciar/cerrar sesión, crear/cambiar negocios, guardar los seis pasos, ejecutar cron y verificar resultados de conexión y extracción. Se requieren una base de datos configurada y credenciales propias para probar servicios externos.
+Si ZipArchive está instalado pero deshabilitado en Windows, usa `php -d extension=zip scripts/build_cpanel_zip.php`. El build excluye secretos y datos de ejecución y verifica el contenido del ZIP. No modifica php.ini.
+
+`.gitignore` excluye .env, config/env.php, storage/installed.lock, logs, medios, temporales y dist/*.zip. No subas bases, claves ni contraseñas. Verifica `git status` antes de sincronizar. El usuario publica el código y adjunta el ZIP como activo de Release; Codex no ejecuta git push.

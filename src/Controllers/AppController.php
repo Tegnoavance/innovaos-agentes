@@ -37,7 +37,7 @@ final class AppController {
     }
     public function dashboard(string $page = 'dashboard'): void {
         $business = Auth::business(); $id = (int) $business['id'];
-        $agents = Database::query('SELECT * FROM agents_config WHERE business_id = ? ORDER BY id', [$id])->fetchAll();
+        $agents = AgentRegistry::configured($id);
         $pending = Database::query("SELECT COUNT(*) FROM approvals_queue WHERE business_id = ? AND status = 'pending'", [$id])->fetchColumn();
         $spend = Database::query("SELECT COALESCE(SUM(cost_usd),0) FROM token_usage_logs WHERE business_id = ? AND created_at >= DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-01 00:00:00')", [$id])->fetchColumn();
         $filter = $_GET['status'] ?? 'pending'; if (!in_array($filter, ['pending','changes_requested','approved','rejected'], true)) { $filter = 'pending'; }
@@ -67,7 +67,7 @@ final class AppController {
         $budget = $this->text('max_monthly_usd', 20);
         if (!in_array($provider, ['openai','anthropic'], true) || !is_numeric($budget) || (float) $budget < 0 || (float) $budget > 999999) { throw new \InvalidArgumentException('Proveedor o presupuesto inválido.'); }
         Database::query('UPDATE agents_config SET is_active = ?, provider = ?, model_id = ?, system_prompt = ?, max_monthly_usd = ? WHERE business_id = ? AND agent_key = ?', [isset($_POST['is_active']) ? 1 : 0, $provider, $model, $prompt, $budget, $business['id'], $key]);
-        $this->flash('Configuración guardada. El agente estará disponible en una fase posterior.');
+        $this->flash('Configuración guardada. Los trabajos se procesan mediante cron.');
         redirect(isset($_POST['onboarding']) ? 'onboarding?step=6' : 'agents');
     }
     public function approval(): void {
@@ -129,7 +129,7 @@ final class AppController {
             }
             redirect('orquestador');
         }
-        $agents = Database::query('SELECT * FROM agents_config WHERE business_id = ? ORDER BY id', [$id])->fetchAll();
+        $agents = AgentRegistry::configured($id);
         $rules = Database::query('SELECT * FROM orchestrator_rules WHERE business_id = ? ORDER BY id', [$id])->fetchAll();
         $logs = Database::query('SELECT * FROM orchestrator_logs WHERE business_id = ? ORDER BY id DESC LIMIT 100', [$id])->fetchAll();
         $page = 'orquestador';
@@ -190,7 +190,7 @@ final class AppController {
             redirect($step === 6 ? '' : 'onboarding?step=' . ($step + 1));
         }
         $business = Auth::business();
-        $agents = Database::query('SELECT * FROM agents_config WHERE business_id = ? ORDER BY id', [$id])->fetchAll();
+        $agents = AgentRegistry::configured($id);
         $integrations = Database::query('SELECT integration_type, test_status, tested_at FROM business_integrations WHERE business_id = ?', [$id])->fetchAll();
         $knowledge = Database::query('SELECT id, title, source_type, created_at FROM business_knowledge WHERE business_id = ? ORDER BY id DESC LIMIT 30', [$id])->fetchAll();
         $defaultModels = [];

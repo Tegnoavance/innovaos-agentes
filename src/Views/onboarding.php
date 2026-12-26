@@ -27,7 +27,7 @@ $types = $step === 4 ? ['openai'=>'OpenAI','anthropic'=>'Anthropic Claude'] : ['
 <div class="flex flex-wrap gap-2"><button name="action" value="save" class="bg-teal-700 text-white rounded-xl px-4 py-2">Guardar</button><button name="action" value="test" class="bg-slate-100 rounded-xl px-4 py-2">Probar conexión</button></div></form>
 <?php endforeach ?></div>
 <?php elseif ($step === 6): ?>
-<p class="text-slate-500 mb-6">Elige los agentes que quieres preparar y revisa sus requisitos. Verde: conexiones listas. Ámbar: faltan requisitos. Todos están Próximamente en esta fase; activarlos guarda tu preferencia.</p>
+<p class="text-slate-500 mb-6">Configura tus 12 especialistas y el Orquestador. Verde: requisitos listos. Ámbar: falta configuración. Activa cada agente cuando esté preparado y programa el cron para procesar sus trabajos.</p>
 <?php require __DIR__ . '/agents.php'; endif ?>
 <?php if ($step >= 3): ?><form method="post" class="mt-7 border-t pt-5"><?= csrf() ?><input type="hidden" name="action" value="continue"><button class="bg-slate-900 text-white rounded-xl px-6 py-3"><?= $step === 6 ? 'Finalizar mi guía' : 'Continuar al siguiente paso →' ?></button></form><?php endif ?>
 <?php if ($step > 1): ?><a class="inline-block text-sm text-slate-500 mt-5" href="<?= e(url('onboarding?step=' . ($step - 1))) ?>">← Volver al paso anterior</a><?php endif ?></section>

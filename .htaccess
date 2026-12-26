@@ -1,0 +1,4 @@
+# Protección adicional si el proyecto completo queda expuesto por error.
+# DocumentRoot debe apuntar a public/, no a esta carpeta.
+Options -Indexes
+Require all denied

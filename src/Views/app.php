@@ -40,7 +40,7 @@
 <div class="grid md:grid-cols-3 gap-4 mb-7">
 <?php $active = count(array_filter($agents, static fn(array $a): bool => (bool) $a['is_active'])); foreach ([['Pendientes por aprobar', $pending], ['Agentes activados', $active . ' / 13'], ['Gasto estimado del mes · USD', '$' . number_format((float) $spend, 4)]] as [$label,$value]): ?><div class="bg-white border rounded-2xl p-6"><p class="text-sm text-slate-500"><?= e($label) ?></p><p class="text-3xl font-bold mt-3"><?= e($value) ?></p></div><?php endforeach ?></div>
 <div class="bg-teal-900 text-white rounded-2xl p-7 mb-7 flex flex-wrap gap-5 justify-between items-center"><div><h2 class="text-xl font-semibold">Un buen inicio hace la diferencia</h2><p class="text-teal-100 mt-2">Cuéntanos de tu negocio y conecta tus herramientas en seis pasos.</p></div><a class="bg-white text-teal-900 px-5 py-3 rounded-xl" href="<?= e(url('onboarding')) ?>"><?= (int) $business['onboarding_step'] > 6 ? 'Revisar configuración' : 'Continuar mi guía' ?></a></div>
-<p class="text-sm text-slate-500 mb-5">Fase 0: puedes configurar tu equipo. Los 12 agentes y el Orquestador están Próximamente y aún no ejecutan acciones. El gasto incluye reservas de solicitudes inciertas.</p>
+<p class="text-sm text-slate-500 mb-5">12 especialistas y el Orquestador disponibles. Configura y activa solo los que necesites; los trabajos se procesan por cron y las acciones externas requieren aprobación. El gasto incluye reservas de solicitudes inciertas.</p>
 <?php endif ?>
 <?php if ($page !== 'approvals'): require __DIR__ . '/agents.php'; endif ?>
 <?php if ($page !== 'agents'): require __DIR__ . '/approvals.php'; endif ?>

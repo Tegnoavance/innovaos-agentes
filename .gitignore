@@ -8,6 +8,8 @@
 /storage/media/*
 !/storage/media/.gitkeep
 /storage/*.lock
+/storage/install.guard
+/storage/install.inprogress
 /dist/*.zip
 *.tmp
 *.temp
