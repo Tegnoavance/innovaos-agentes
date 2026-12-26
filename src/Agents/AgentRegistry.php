@@ -1,0 +1,24 @@
+<?php
+declare(strict_types=1);
+namespace App\Agents;
+use App\Core\Database;
+final class AgentRegistry {
+    public const CATALOG = [
+        'content' => ['Contenido', []], 'seo' => ['SEO', []],
+        'wordpress' => ['WordPress', ['wordpress']], 'social' => ['Redes sociales', []],
+        'design' => ['Diseño', ['freepik']], 'email' => ['Email marketing', ['smtp']],
+        'whatsapp' => ['WhatsApp', ['whatsapp']], 'sales' => ['Ventas', ['crm']],
+        'support' => ['Atención al cliente', []], 'analytics' => ['Analítica', []],
+        'research' => ['Investigación', []], 'strategy' => ['Estrategia', []],
+        'orchestrator' => ['Orquestador', []],
+    ];
+    public static function get(string $key, int $businessId): AgentInterface {
+        if (!isset(self::CATALOG[$key])) { throw new \InvalidArgumentException('Agente desconocido.'); }
+        return new ComingSoonAgent($businessId, $key, ...self::CATALOG[$key]);
+    }
+    public static function seed(int $businessId): void {
+        foreach (self::CATALOG as $key => [$name]) {
+            Database::query('INSERT INTO agents_config (business_id, agent_key, display_name, system_prompt) VALUES (?, ?, ?, ?)', [$businessId, $key, $name, 'Eres el agente de ' . $name . '. Responde en español y respeta las restricciones del negocio. Toda acción externa requiere aprobación humana.']);
+        }
+    }
+}
