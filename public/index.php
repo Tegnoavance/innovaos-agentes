@@ -34,11 +34,13 @@ try {
         'approvals' => ['GET'], 'approval' => ['POST'], 'onboarding' => ['GET','POST'],
         'noticias' => ['GET','POST'],
         'seo' => ['GET','POST'],
+        'parrilla' => ['GET','POST'],
     ];
     if (!isset($routes[$path])) { http_response_code(404); exit('Página no encontrada.'); }
     if (!in_array($method, $routes[$path], true)) { header('Allow: ' . implode(', ', $routes[$path])); http_response_code(405); exit('Método no permitido.'); }
     if ($path !== 'login') { Auth::requireUser(); }
     match ($path) {
+        'parrilla' => (new \App\Controllers\SocialGridController())->index(),
         'seo' => (new \App\Controllers\SeoController())->index(),
         'noticias' => (new \App\Controllers\NewsController())->index(),
         'orquestador' => $controller->orchestrator(), 'login' => $controller->login(), 'logout' => $controller->logout(),
