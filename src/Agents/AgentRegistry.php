@@ -16,6 +16,8 @@ final class AgentRegistry {
     public static function get(string $key, int $businessId): AgentInterface {
         if (!isset(self::CATALOG[$key])) { throw new \InvalidArgumentException('Agente desconocido.'); }
         if ($key === 'news_radar') { return new NewsRadarAgent($businessId); }
+        if ($key === 'research') { return new MarketResearchAgent($businessId); }
+        if ($key === 'strategy') { return new CommercialStrategistAgent($businessId); }
         if ($key === 'email') { return new EmailMarketingAgent($businessId); }
         if ($key === 'design') { return new MediaDesignerAgent($businessId); }
         if ($key === 'social') { return new SocialGridAgent($businessId); }

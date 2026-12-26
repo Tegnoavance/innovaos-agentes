@@ -9,7 +9,7 @@
 <div class="flex justify-between items-center"><a href="<?= e(url()) ?>" class="text-white text-2xl font-bold">Innova<span class="text-teal-400">OS</span></a><button class="lg:hidden" @click="menu=!menu" aria-label="Abrir menú">☰</button></div>
 <p class="text-xs uppercase tracking-widest text-slate-500 mt-2 mb-8">Centro de operaciones</p>
 <nav class="space-y-2" :class="menu ? 'block' : 'hidden lg:block'">
-<?php foreach (['' => 'Inicio', 'onboarding' => 'Guía de inicio', 'agents' => 'Mis 12 agentes', 'approvals' => 'Aprobaciones', 'orquestador' => 'Orquestador', 'noticias' => 'Radar de Noticias', 'seo' => 'Redactor SEO', 'parrilla' => 'Parrilla FB/IG', 'diseno' => 'Diseñador Multimedia', 'email' => 'Email Marketing'] as $route => $label): ?>
+<?php foreach (['' => 'Inicio', 'onboarding' => 'Guía de inicio', 'agents' => 'Mis 12 agentes', 'approvals' => 'Aprobaciones', 'orquestador' => 'Orquestador', 'noticias' => 'Radar de Noticias', 'seo' => 'Redactor SEO', 'parrilla' => 'Parrilla FB/IG', 'diseno' => 'Diseñador Multimedia', 'email' => 'Email Marketing', 'estrategia' => 'Estrategia comercial'] as $route => $label): ?>
 <a class="block rounded-xl px-4 py-3 <?= ($page === $route || ($route === '' && $page === 'dashboard')) ? 'bg-teal-800 text-white' : 'hover:bg-slate-800' ?>" href="<?= e(url($route)) ?>"><?= e($label) ?></a>
 <?php endforeach ?>
 <div class="mt-8 p-4 border border-slate-800 rounded-xl text-xs leading-relaxed">Tú tienes el control.<br>Las acciones externas requieren tu aprobación.</div></nav></aside>
@@ -27,6 +27,7 @@
 <?php elseif ($page === 'diseno'): require __DIR__ . '/media_designer.php'; ?>
 <?php elseif ($page === 'parrilla'): require __DIR__ . '/social_grid.php'; ?>
 <?php elseif ($page === 'seo'): require __DIR__ . '/seo.php'; ?>
+<?php elseif ($page === 'estrategia'): require __DIR__ . '/strategy.php'; ?>
 <?php elseif ($page === 'email'): require __DIR__ . '/email.php'; ?>
 <?php else: ?>
 <div class="mb-7"><p class="uppercase tracking-widest text-xs text-teal-700 font-semibold">Tu espacio de trabajo</p><h1 class="text-3xl font-bold mt-2"><?= e(match ($page) {'agents' => 'Tu equipo de agentes', 'approvals' => 'Bandeja de aprobación', default => 'Hola, vamos a construir algo grande.'}) ?></h1><p class="text-slate-500 mt-2"><?= e($business['name']) ?> · Cada paso, bajo tu control.</p></div>

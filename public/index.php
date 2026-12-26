@@ -37,11 +37,13 @@ try {
         'parrilla' => ['GET','POST'],
         'diseno' => ['GET','POST'],
         'email' => ['GET','POST'],
+        'estrategia' => ['GET','POST'],
     ];
     if (!isset($routes[$path])) { http_response_code(404); exit('Página no encontrada.'); }
     if (!in_array($method, $routes[$path], true)) { header('Allow: ' . implode(', ', $routes[$path])); http_response_code(405); exit('Método no permitido.'); }
     if ($path !== 'login') { Auth::requireUser(); }
     match ($path) {
+        'estrategia' => (new \App\Controllers\StrategyController())->index(),
         'email' => (new \App\Controllers\EmailController())->index(),
         'diseno' => (new \App\Controllers\MediaDesignerController())->index(),
         'parrilla' => (new \App\Controllers\SocialGridController())->index(),

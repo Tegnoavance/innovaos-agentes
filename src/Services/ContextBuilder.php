@@ -28,13 +28,13 @@ final class ContextBuilder {
         usort($fragments, static fn(array $a, array $b): int => $b['_score'] <=> $a['_score']);
         $fragments = array_slice($fragments, 0, 4);
         foreach ($fragments as &$fragment) { unset($fragment['_score']); } unset($fragment);
-        // Fase 0 no define tabla de planes. Contrato: aprobación strategy con
-        // payload {entity: monthly_plan, month: YYYY-MM, plan: ...}.
+        // Fase 7: solo el plan activo con aprobación vigente y mes actual.
         $plan = null;
-        $plans = Database::query("SELECT id, payload FROM approvals_queue WHERE business_id = ? AND status = 'approved' AND JSON_UNQUOTE(JSON_EXTRACT(payload, '$.entity')) = 'monthly_plan' AND JSON_UNQUOTE(JSON_EXTRACT(payload, '$.month')) = ? ORDER BY reviewed_at DESC, id DESC LIMIT 1", [$businessId, gmdate('Y-m')])->fetch();
+        $plans = Database::query("SELECT p.*,a.id AS approved_id FROM commercial_plans p JOIN approvals_queue a ON a.id=p.approval_id AND a.business_id=p.business_id AND a.agent_key='strategy' AND a.status='approved' WHERE p.business_id=? AND p.is_active_plan=1 AND p.month=? ORDER BY p.id DESC LIMIT 1", [$businessId, gmdate('Y-m')])->fetch();
         if ($plans) {
-            $data = json_decode($plans['payload'], true, 64, JSON_THROW_ON_ERROR);
-            $plan = ['approval_id' => (int) $plans['id'], 'month' => gmdate('Y-m'), 'summary' => self::compact(json_encode($data['plan'] ?? $data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 2400)];
+            $data=['goals'=>$plans['goals'],'hook_offer'=>$plans['hook_offer']];
+            foreach(['focus_services','key_messages','objections','weekly_priorities'] as $field) { $data[$field]=json_decode($plans[$field],true,64,JSON_THROW_ON_ERROR); }
+            $plan = ['plan_id'=>(int)$plans['id'],'approval_id' => (int) $plans['approved_id'], 'month' => $plans['month'], 'summary' => self::compact(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), 6000)];
         }
         return ['business_id' => $businessId, 'dna' => $dna, 'services' => self::compact((string) ($business['services'] ?? ''), 1600), 'knowledge' => $fragments, 'monthly_plan' => $plan];
     }

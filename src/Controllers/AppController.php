@@ -79,6 +79,7 @@ final class AppController {
             $item = Database::query('SELECT * FROM approvals_queue WHERE id = ? AND business_id = ? FOR UPDATE', [(int) ($_POST['id'] ?? 0), $business['id']])->fetch();
             if (!$item) { throw new \InvalidArgumentException('Aprobación no disponible.'); }
             // El nuevo agente tiene revisión editable y envío propios en su ruta.
+            if ($item['agent_key'] === 'strategy') { $db->rollBack(); redirect('estrategia?tab=plan'); }
             if ($item['agent_key'] === 'email') { $db->rollBack(); redirect('email?approval=' . (int) $item['id']); }
             if ($item['agent_key'] === 'design') { $db->rollBack(); redirect('diseno?approval=' . (int) $item['id']); }
             if ($item['agent_key'] === 'social') { $db->rollBack(); redirect('parrilla?approval=' . (int) $item['id']); }
