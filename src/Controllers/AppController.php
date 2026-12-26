@@ -84,6 +84,10 @@ final class AppController {
                 $entity = $payload['entity'] ?? $payload['entity_type'] ?? ($item['agent_key'] === 'content' ? 'blog' : $item['agent_key']);
                 if (!is_string($entity) || !preg_match('/^[a-z][a-z0-9_]{0,79}$/D', $entity)) { throw new \InvalidArgumentException('Tipo de entidad inválido en la aprobación.'); }
                 (new OrchestratorEngine())->dispatch((int) $business['id'], $entity . '_approved', ['approval_id' => (int) $item['id'], 'entity' => $entity, 'title' => $item['title']], $item['agent_key']);
+                // Registro del Radar: la aprobación despierta su trabajo de publicación en la cola.
+                if ($item['agent_key'] === 'news_radar' && $entity === 'news' && is_int($payload['item_id'] ?? null)) {
+                    \App\Agents\NewsRadarAgent::queue((int) $business['id'], ['action' => 'publish', 'item_id' => $payload['item_id']]);
+                }
             }
             $db->commit();
         } catch (\Throwable $error) { if ($db->inTransaction()) { $db->rollBack(); } throw $error; }

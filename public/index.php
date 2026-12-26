@@ -23,16 +23,22 @@ if (!is_file(BASE_PATH . '/config/env.php')) {
     http_response_code(503); exit('InnovaOS requiere configuración. Sigue README.md para crear config/env.php, importar la migración y habilitar el administrador.');
 }
 try {
+    if (preg_match('~^nota/([a-f0-9]{40})$~D', $path, $matches)) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') { header('Allow: GET'); http_response_code(405); exit('Método no permitido.'); }
+        (new \App\Controllers\NewsController())->show($matches[1]); exit;
+    }
     $controller = new AppController(); $method = $_SERVER['REQUEST_METHOD'];
     $routes = [
         '' => ['GET'], 'login' => ['GET','POST'], 'logout' => ['POST'],
         'orquestador' => ['GET','POST'], 'business' => ['POST'], 'agents' => ['GET'], 'agent' => ['POST'],
         'approvals' => ['GET'], 'approval' => ['POST'], 'onboarding' => ['GET','POST'],
+        'noticias' => ['GET','POST'],
     ];
     if (!isset($routes[$path])) { http_response_code(404); exit('Página no encontrada.'); }
     if (!in_array($method, $routes[$path], true)) { header('Allow: ' . implode(', ', $routes[$path])); http_response_code(405); exit('Método no permitido.'); }
     if ($path !== 'login') { Auth::requireUser(); }
     match ($path) {
+        'noticias' => (new \App\Controllers\NewsController())->index(),
         'orquestador' => $controller->orchestrator(), 'login' => $controller->login(), 'logout' => $controller->logout(),
         'business' => $controller->business(), 'agent' => $controller->agent(),
         'approval' => $controller->approval(), 'onboarding' => $controller->onboarding(),

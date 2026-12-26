@@ -17,8 +17,9 @@ final class OrchestratorEngine {
         return isset(self::EVENTS[$event]) || (bool) preg_match('/^[a-z][a-z0-9_]{0,79}_approved$/D', $event);
     }
     /** Participa en la transacción del llamador si existe (aprobaciones). */
-    public function dispatch(int $businessId, string $event, array $payload = [], string $sourceAgent = 'system'): array {
+    public function dispatch(int $businessId, string $event, array $payload = [], string $sourceAgent = 'system', ?array $explicitTargets = null): array {
         if (!self::validEvent($event) || !preg_match('/^[a-z][a-z0-9_]{0,49}$/D', $sourceAgent)) { throw new \InvalidArgumentException('Evento u origen inválido.'); }
+        if ($explicitTargets !== null && ($event !== 'manual_campaign_trigger' || $sourceAgent !== 'news_radar' || count($explicitTargets) !== 1 || !in_array($explicitTargets[0] ?? '', ['seo','social','email'], true))) { throw new \InvalidArgumentException('Destino manual del Radar inválido.'); }
         if (strlen(json_encode($payload, JSON_THROW_ON_ERROR)) > 200000) { throw new \InvalidArgumentException('El evento supera el tamaño permitido.'); }
         $db = Database::connection(); $owns = !$db->inTransaction();
         if ($owns) { $db->beginTransaction(); }
@@ -34,6 +35,8 @@ final class OrchestratorEngine {
                 $actions = json_decode($rule['actions_config'], true, 64, JSON_THROW_ON_ERROR);
                 foreach ($actions['agents'] ?? [] as $key) { if (is_string($key)) { $targets[$key] = true; } }
             }
+            // Ruta manual del Radar: un clic registra y evalúa exclusivamente el destino elegido.
+            if ($explicitTargets !== null) { $targets = array_fill_keys($explicitTargets, true); }
             foreach (array_keys($targets) as $key) {
                 if (!$orchestrator) { $skipped[$key] = ['Orquestador desactivado']; continue; }
                 if (!isset(AgentRegistry::CATALOG[$key]) || $key === 'orchestrator') { $skipped[$key] = ['Destino inválido']; continue; }
