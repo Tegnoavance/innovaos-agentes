@@ -23,6 +23,9 @@ if (!is_file(BASE_PATH . '/config/env.php')) {
     http_response_code(503); exit('InnovaOS requiere configuración. Sigue README.md para crear config/env.php, importar la migración y habilitar el administrador.');
 }
 try {
+    if (preg_match('~^api/webhooks/crm/([1-9][0-9]{0,17})/(whatsapp_crm|business_crm)$~D', $path, $matches)) {
+        (new \App\Controllers\CrmController())->webhook((int)$matches[1],$matches[2]);
+    }
     if (preg_match('~^nota/([a-f0-9]{40})$~D', $path, $matches)) {
         if ($_SERVER['REQUEST_METHOD'] !== 'GET') { header('Allow: GET'); http_response_code(405); exit('Método no permitido.'); }
         (new \App\Controllers\NewsController())->show($matches[1]); exit;
@@ -40,11 +43,15 @@ try {
         'estrategia' => ['GET','POST'],
         'copywriting' => ['GET','POST'],
         'ads' => ['GET','POST'],
+        'crm' => ['GET','POST'],
+        'crm/integraciones' => ['GET','POST'],
     ];
     if (!isset($routes[$path])) { http_response_code(404); exit('Página no encontrada.'); }
     if (!in_array($method, $routes[$path], true)) { header('Allow: ' . implode(', ', $routes[$path])); http_response_code(405); exit('Método no permitido.'); }
     if ($path !== 'login') { Auth::requireUser(); }
     match ($path) {
+        'crm' => (new \App\Controllers\CrmController())->index(),
+        'crm/integraciones' => (new \App\Controllers\CrmController())->integrations(),
         'ads' => (new \App\Controllers\AdsController())->index(),
         'copywriting' => (new \App\Controllers\CopywritingController())->index(),
         'estrategia' => (new \App\Controllers\StrategyController())->index(),
